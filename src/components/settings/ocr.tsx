@@ -310,7 +310,7 @@ export function OcrField({
                       : "border border-line text-muted hover:text-fg"
                   }`}
                 >
-                  {lang === "heb4" ? "עברית · Boro" : lang === "eng" ? "English" : lang}
+                  {lang === "heb4" ? "עברית · Boro" : lang === "heb_rashi7" ? "כתב רש״י · Boro" : lang === "eng" ? "English" : lang}
                 </button>
               );
             })}
