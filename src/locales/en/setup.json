@@ -63,7 +63,7 @@
   "ocr": {
     "title": "Read the text in your images",
     "lead": "Screenshots, scans and photos become searchable. Pick an engine.",
-    "tesseractNote": "Original Tesseract engine. Even if you choose another engine now, Tesseract will be made available automatically (installed if needed) if you add Hebrew OCR in the next step.",
+    "tesseractNote": "Original Tesseract engine. Even if you choose another engine now, Tesseract will be used automatically if already installed. On Windows, Kensaku installs it if needed when you add Hebrew OCR in the next step.",
     "ppocrNote": "Recommended. ~6 MB, highest recall on dense UI screenshots, fastest batch throughput.",
     "indraNote": "~27 MB, 80+ languages, rotated/skewed scans; comparable recall, slightly slower.",
     "notInstalled": "Not installed",
