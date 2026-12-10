@@ -1,0 +1,5 @@
+{
+  "title":"פרטים","location":"מיקום","size":"גודל","modified":"תאריך שינוי","matchedBy":"סיבת ההתאמה","score":"ציון","done":"סיום",
+  "match":{"fileName":"שם הקובץ","content":"תוכן הקובץ","contentFolded":"תוכן (התאמה גמישה)","semantic":"משמעות","both":"שם ותוכן"},
+  "preview":{"title":"תצוגה מקדימה","open":"פתיחה","loading":"טוען תצוגה מקדימה…","unavailable":"אין תצוגה מקדימה לסוג קובץ זה","close":"סגירה"}
+}
