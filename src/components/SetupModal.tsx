@@ -381,13 +381,12 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
       setStep(2);
       return;
     }
-    if (!ocrStatus?.engine_present) {
-      setHebrewError(t("ocr.hebrew.tesseractRequired"));
-      return;
-    }
     setHebrewBusy(true);
     setHebrewError(null);
     try {
+      // Hebrew recognition uses Tesseract as a second pass, even when the
+      // primary English OCR engine is PP-OCRv6 or Indra.
+      setOcrStatus(await invoke<OcrStatus>("install_tesseract_for_hebrew"));
       if (selectedHebrewModels.includes("heb4")) {
         setOcrStatus(await invoke<OcrStatus>("download_ocr_heb4"));
       }
@@ -421,6 +420,7 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
         // Keep the backend's engine choice when the user did not touch the
         // radios (e.g. status never loaded) instead of resetting to a name.
         ocrEngine: selectedOcrEngine ?? (ocrStatus ? pickEngine(ocrStatus) : "tesseract"),
+        ocrHebrewModels: selectedHebrewModels,
         appMode,
         autoInstallUpdates,
       });
@@ -560,7 +560,7 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
           <button
             type="button"
             onClick={installHebrewModels}
-            disabled={hebrewBusy || selectedHebrewModels.length === 0 || !ocrStatus?.engine_present}
+            disabled={hebrewBusy || selectedHebrewModels.length === 0}
             className="btn btn-primary h-10 px-5"
           >
             {hebrewBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
