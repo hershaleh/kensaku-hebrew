@@ -394,15 +394,9 @@ pub fn ocr_status() -> OcrStatus {
 /// `.part` file and renamed into place only after it passes a size sanity
 /// check, so a failed attempt never leaves a corrupt language file behind.
 pub fn download_eng_tessdata() -> Result<PathBuf, String> {
+    // Keep the original English setup independent. Hebrew models are opt-in
+    // and are installed only from the dedicated Hebrew add-on screen.
     let english = download_eng_tessdata_to(&tessdata_dir())?;
-    // Install Boro's Hebrew square-print model alongside English. A failure
-    // here must not break the existing English OCR setup.
-    if let Err(error) = download_boro_heb4_tessdata() {
-        eprintln!("[Kensaku OCR] Hebrew print model download failed: {error}");
-    }
-    if let Err(error) = download_boro_heb_rashi7_tessdata() {
-        eprintln!("[Kensaku OCR] Hebrew Rashi model download failed: {error}");
-    }
     reset_tesseract_probe();
     Ok(english)
 }
