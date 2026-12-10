@@ -21,6 +21,7 @@ pub const NONE: &str = "none";
 /// existing indexes pick up the fix without a manual rebuild.
 ///
 /// - 2: PP-OCR keeps spaces between words; scanned PDFs are decoded properly.
+/// - 4: optional Hebrew OCR runs as a separate pass and is merged into the result.
 pub const OCR_REVISION: u32 = 4;
 
 /// Result of one OCR attempt.
