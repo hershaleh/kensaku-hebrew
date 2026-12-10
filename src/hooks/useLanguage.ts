@@ -10,6 +10,7 @@ function systemLanguage(): SupportedLanguage {
     const raw = (navigator.language || "").toLowerCase();
     if (raw.startsWith("zh")) return "zh";
     if (raw.startsWith("ru")) return "ru";
+  if (raw.startsWith("he") || raw.startsWith("iw")) return "he";
     return "en";
   } catch {
     return "en";
@@ -50,6 +51,7 @@ export function useLanguage() {
       /* ignore */
     }
     document.documentElement.lang = target;
+    document.documentElement.dir = target === "he" ? "rtl" : "ltr";
   }, [language]);
 
   useEffect(() => {
