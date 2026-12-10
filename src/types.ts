@@ -187,6 +187,8 @@ export interface KensakuConfig {
   ocr_max_image_bytes?: number;
   /** Tesseract language codes ("eng+Hindi" -> ["eng", "hin"]). Empty = auto. */
   ocr_languages?: string[];
+  /** Optional Boro Hebrew OCR models run as a second pass. */
+  ocr_hebrew_models?: string[];
   ocr_engine?: OcrEngine;
   app_mode?: "launcher" | "app";
   /** Closing the window hides to the tray instead of quitting. */
