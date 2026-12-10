@@ -852,8 +852,14 @@ fn merge_ocr_outcomes(
     hebrew: crate::ocr::OcrOutcome,
 ) -> crate::ocr::OcrOutcome {
     use crate::ocr::OcrOutcome;
-    let primary = match original { OcrOutcome::Text(text) => Some(text), _ => None };
-    let extra = match hebrew { OcrOutcome::Text(text) => Some(text), _ => None };
+    let primary = match original {
+        OcrOutcome::Text(text) => Some(text),
+        _ => None,
+    };
+    let extra = match hebrew {
+        OcrOutcome::Text(text) => Some(text),
+        _ => None,
+    };
     match (primary, extra) {
         (Some(a), Some(b)) if !a.trim().is_empty() && !b.trim().is_empty() => {
             let mut lines: Vec<String> = a
@@ -862,7 +868,11 @@ fn merge_ocr_outcomes(
                 .filter(|line| !line.is_empty())
                 .map(str::to_string)
                 .collect();
-            for line in b.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            for line in b
+                .lines()
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+            {
                 if !lines
                     .iter()
                     .any(|existing| existing.eq_ignore_ascii_case(line))
