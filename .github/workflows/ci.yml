@@ -6,6 +6,7 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 
 # The default token is write-all; none of these jobs need more than read.
 permissions:
