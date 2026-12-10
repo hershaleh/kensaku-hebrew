@@ -1,11 +1,11 @@
 use image::{DynamicImage, ImageReader, Limits};
 use serde::Serialize;
+#[cfg(windows)]
+use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-#[cfg(windows)]
-use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -205,7 +205,9 @@ fn tesseract_program() -> PathBuf {
     };
 
     // Kensaku-private Tesseract installation takes precedence over system copies.
-    let private = crate::config::KensakuConfig::config_dir().join("tesseract").join(name);
+    let private = crate::config::KensakuConfig::config_dir()
+        .join("tesseract")
+        .join(name);
     if private.is_file() {
         return private;
     }
@@ -406,7 +408,8 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
     #[cfg(windows)]
     {
         const URL: &str = "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe";
-        const EXPECTED_SHA256: &str = "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9";
+        const EXPECTED_SHA256: &str =
+            "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9";
         let root = crate::config::KensakuConfig::config_dir();
         let install_dir = root.join("tesseract");
         let executable = install_dir.join("tesseract.exe");
@@ -414,7 +417,8 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
             download_eng_tessdata()?;
             return Ok(executable);
         }
-        std::fs::create_dir_all(&root).map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
+        std::fs::create_dir_all(&root)
+            .map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
         let installer = root.join("tesseract-installer.exe");
         let response = ureq::get(URL)
             .timeout(Duration::from_secs(900))
@@ -483,7 +487,11 @@ pub fn download_boro_heb4_tessdata() -> Result<PathBuf, String> {
     const MIN_BYTES: u64 = 3_000_000;
     let dir = tessdata_dir();
     std::fs::create_dir_all(&dir).map_err(|e| {
-        format!("Failed to create tessdata directory {}: {}", dir.display(), e)
+        format!(
+            "Failed to create tessdata directory {}: {}",
+            dir.display(),
+            e
+        )
     })?;
     let target = dir.join("heb4.traineddata");
     if let Ok(metadata) = std::fs::metadata(&target)
@@ -498,7 +506,9 @@ pub fn download_boro_heb4_tessdata() -> Result<PathBuf, String> {
     let download = (|| -> Result<u64, String> {
         let response = match ureq::get(URL).timeout(Duration::from_secs(600)).call() {
             Ok(response) => response,
-            Err(ureq::Error::Status(code, _)) => return Err(format!("Download failed: HTTP {}", code)),
+            Err(ureq::Error::Status(code, _)) => {
+                return Err(format!("Download failed: HTTP {}", code));
+            }
             Err(error) => return Err(format!("Download failed: {}", error)),
         };
         let status = response.status();
@@ -507,8 +517,10 @@ pub fn download_boro_heb4_tessdata() -> Result<PathBuf, String> {
             .map_err(|e| format!("Failed to create {}: {}", part.display(), e))?;
         let written = std::io::copy(&mut reader, &mut file)
             .map_err(|e| format!("HTTP {}: download interrupted: {}", status, e))?;
-        file.flush().map_err(|e| format!("Failed to flush {}: {}", part.display(), e))?;
-        file.sync_all().map_err(|e| format!("Failed to sync {}: {}", part.display(), e))?;
+        file.flush()
+            .map_err(|e| format!("Failed to flush {}: {}", part.display(), e))?;
+        file.sync_all()
+            .map_err(|e| format!("Failed to sync {}: {}", part.display(), e))?;
         Ok(written)
     })();
 
@@ -521,13 +533,21 @@ pub fn download_boro_heb4_tessdata() -> Result<PathBuf, String> {
     };
     if written <= MIN_BYTES {
         let _ = std::fs::remove_file(&part);
-        return Err(format!("Downloaded heb4.traineddata is too small ({} bytes)", written));
+        return Err(format!(
+            "Downloaded heb4.traineddata is too small ({} bytes)",
+            written
+        ));
     }
     if let Err(first) = std::fs::rename(&part, &target) {
         let _ = std::fs::remove_file(&target);
         if let Err(second) = std::fs::rename(&part, &target) {
             let _ = std::fs::remove_file(&part);
-            return Err(format!("Failed to finalize {}: {} (initial rename: {})", target.display(), second, first));
+            return Err(format!(
+                "Failed to finalize {}: {} (initial rename: {})",
+                target.display(),
+                second,
+                first
+            ));
         }
     }
     reset_tesseract_probe();
@@ -540,7 +560,11 @@ pub fn download_boro_heb_rashi7_tessdata() -> Result<PathBuf, String> {
     const MIN_BYTES: u64 = 5_000_000;
     let dir = tessdata_dir();
     std::fs::create_dir_all(&dir).map_err(|e| {
-        format!("Failed to create tessdata directory {}: {}", dir.display(), e)
+        format!(
+            "Failed to create tessdata directory {}: {}",
+            dir.display(),
+            e
+        )
     })?;
     let target = dir.join("heb_rashi7.traineddata");
     if let Ok(metadata) = std::fs::metadata(&target)
@@ -555,7 +579,9 @@ pub fn download_boro_heb_rashi7_tessdata() -> Result<PathBuf, String> {
     let download = (|| -> Result<u64, String> {
         let response = match ureq::get(URL).timeout(Duration::from_secs(600)).call() {
             Ok(response) => response,
-            Err(ureq::Error::Status(code, _)) => return Err(format!("Download failed: HTTP {}", code)),
+            Err(ureq::Error::Status(code, _)) => {
+                return Err(format!("Download failed: HTTP {}", code));
+            }
             Err(error) => return Err(format!("Download failed: {}", error)),
         };
         let status = response.status();
@@ -564,8 +590,10 @@ pub fn download_boro_heb_rashi7_tessdata() -> Result<PathBuf, String> {
             .map_err(|e| format!("Failed to create {}: {}", part.display(), e))?;
         let written = std::io::copy(&mut reader, &mut file)
             .map_err(|e| format!("HTTP {}: download interrupted: {}", status, e))?;
-        file.flush().map_err(|e| format!("Failed to flush {}: {}", part.display(), e))?;
-        file.sync_all().map_err(|e| format!("Failed to sync {}: {}", part.display(), e))?;
+        file.flush()
+            .map_err(|e| format!("Failed to flush {}: {}", part.display(), e))?;
+        file.sync_all()
+            .map_err(|e| format!("Failed to sync {}: {}", part.display(), e))?;
         Ok(written)
     })();
 
@@ -578,13 +606,21 @@ pub fn download_boro_heb_rashi7_tessdata() -> Result<PathBuf, String> {
     };
     if written <= MIN_BYTES {
         let _ = std::fs::remove_file(&part);
-        return Err(format!("Downloaded heb_rashi7.traineddata is too small ({} bytes)", written));
+        return Err(format!(
+            "Downloaded heb_rashi7.traineddata is too small ({} bytes)",
+            written
+        ));
     }
     if let Err(first) = std::fs::rename(&part, &target) {
         let _ = std::fs::remove_file(&target);
         if let Err(second) = std::fs::rename(&part, &target) {
             let _ = std::fs::remove_file(&part);
-            return Err(format!("Failed to finalize {}: {} (initial rename: {})", target.display(), second, first));
+            return Err(format!(
+                "Failed to finalize {}: {} (initial rename: {})",
+                target.display(),
+                second,
+                first
+            ));
         }
     }
     reset_tesseract_probe();
@@ -868,11 +904,7 @@ fn merge_ocr_outcomes(
                 .filter(|line| !line.is_empty())
                 .map(str::to_string)
                 .collect();
-            for line in b
-                .lines()
-                .map(str::trim)
-                .filter(|line| !line.is_empty())
-            {
+            for line in b.lines().map(str::trim).filter(|line| !line.is_empty()) {
                 if !lines
                     .iter()
                     .any(|existing| existing.eq_ignore_ascii_case(line))
@@ -909,7 +941,10 @@ fn tesseract_lang_arg() -> Option<String> {
     if chosen.is_empty() {
         // No explicit setting (or none of it is installed): fall back to
         // English when present, then to whatever single language exists.
-        if available.iter().any(|lang| lang.eq_ignore_ascii_case("eng")) {
+        if available
+            .iter()
+            .any(|lang| lang.eq_ignore_ascii_case("eng"))
+        {
             chosen.push("eng".to_string());
         } else if available.len() == 1 {
             chosen.push(available[0].clone());
