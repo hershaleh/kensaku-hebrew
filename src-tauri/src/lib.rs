@@ -506,6 +506,7 @@ pub fn run() {
             commands::get_file_details,
             commands::get_ocr_status,
             commands::download_ocr_language,
+            commands::install_tesseract_for_hebrew,
             commands::download_ocr_heb4,
             commands::download_ocr_heb_rashi7,
             commands::get_ocr_pack_status,
