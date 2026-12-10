@@ -405,6 +405,7 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         let install_dir = root.join("tesseract");
         let executable = install_dir.join("tesseract.exe");
         if executable.is_file() {
+            download_eng_tessdata()?;
             return Ok(executable);
         }
         std::fs::create_dir_all(&root).map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
@@ -768,7 +769,7 @@ pub fn ocr_decoded_image(image: &DynamicImage) -> crate::ocr::OcrOutcome {
         let _ = std::fs::remove_file(&tmp);
         outcome
     };
-    match crate::ocr::usable_engine() {
+    let original = match crate::ocr::usable_engine() {
         INDRA => match crate::ocr_indra::extract_decoded(image) {
             OcrOutcome::Unavailable if crate::ocr::accurate_available() => {
                 crate::ocr::extract_decoded_image(image)
