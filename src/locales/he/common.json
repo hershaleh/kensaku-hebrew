@@ -1,0 +1,10 @@
+{
+  "app":{"name":"Kensaku"},
+  "actions":{"close":"סגירה","cancel":"ביטול","save":"שמירה","copy":"העתקה","open":"פתיחה","reveal":"הצגה בתיקייה","details":"פרטים","preview":"תצוגה מקדימה","search":"חיפוש","retry":"ניסיון חוזר","reset":"איפוס"},
+  "units":{"folder":"תיקייה","files":"קבצים","folders":"תיקיות","results":"תוצאות","result_one":"תוצאה","result_other":"תוצאות"},
+  "time":{"justNow":"הרגע","minutesAgo":"לפני {{count}} דק׳","hoursAgo":"לפני {{count}} שע׳","daysAgo":"לפני {{count}} ימים","monthsAgo":"לפני {{count}} חודשים","yearsAgo":"לפני {{count}} שנים","duration":{"zero":"0 שנ׳","seconds":"{{count}} שנ׳","minutesSeconds":"{{minutes}} דק׳ {{seconds}} שנ׳","hours":"{{hours}} שע׳ {{minutes}} דק׳"}},
+  "status":{"loading":"טוען…","indexing":"יוצר אינדקס…","verifying":"מאמת קבצים…","ready":"מוכן","paused":"האינדוקס מושהה","rebuilding":"בונה מחדש את האינדקס…","indexingProgress":"אינדוקס {{done}} מתוך {{total}}","indexingFiles":"מאנדקס {{count}} קבצים","embedding":"{{count}} קבצים · בונה אינדקס סמנטי","filesCount":"{{count}} קבצים"},
+  "health":{"issue_one":"תקלה אחת במצב האינדקס — פתיחת בדיקת תקינות","issue_other":"{{count}} תקלות במצב האינדקס — פתיחת בדיקת תקינות","issuesShort_one":"תקלה אחת","issuesShort_other":"{{count}} תקלות","ok":"האינדקס תקין"},
+  "update":{"available":"עדכון זמין: {{version}}","label":"עדכון","availableShort":"עדכון {{version}}","downloading":"מוריד {{percent}}%","downloadingUnknown":"מוריד…","downloadingTitle":"מוריד את Kensaku {{version}}","ready":"הפעל מחדש לעדכון","readyTitle":"העדכון הורד. לחץ להתקנה ולהפעלה מחדש.","restarting":"מופעל מחדש בעוד {{seconds}} שנ׳","restartingTitle":"Kensaku יופעל מחדש בעוד {{seconds}} שניות להשלמת ההתקנה.","deferred":"העדכון ממתין לסיום האינדוקס","deferredTitle":"העדכון יותקן ו־Kensaku יופעל מחדש אוטומטית כשהאינדוקס יסתיים.","failed":"העדכון נכשל","failedTitle":"לא ניתן היה להוריד את העדכון."},
+  "stepper":{"decrease":"הפחתה","increase":"הגדלה"}
+}
