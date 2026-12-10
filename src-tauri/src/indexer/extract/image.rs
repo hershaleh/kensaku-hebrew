@@ -428,6 +428,9 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         if !status.success() || !executable.is_file() {
             return Err("Tesseract installation did not complete. Windows may have blocked the installer.".into());
         }
+        // The private tessdata directory overrides the installer directory,
+        // so keep the English model alongside the optional Hebrew models.
+        download_eng_tessdata()?;
         reset_tesseract_probe();
         Ok(executable)
     }
