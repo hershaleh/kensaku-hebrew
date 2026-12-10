@@ -1,12 +1,110 @@
 {
-  "minimize":"מזעור","theme":"ערכת נושא","readyMark":"מוכן","indexingMark":"מאנדקס",
-  "brand":{"found":"נמצא.","search":"לחיפוש."},
-  "done":{"title":"הכול מוכן לחיפוש.","pressShortcut":"לחץ על <kbd>{{shortcut}}</kbd> מכל מקום כדי לפתוח את Kensaku.","openFromTaskbar":"אפשר למצוא את Kensaku בשורת המשימות או ב־Dock.","closingNote":"Esc או לחיצה מחוץ לחלון יסתירו אותו — Kensaku ימשיך לפעול באזור ההודעות.","quitNote":"סגירת החלון תסיים את Kensaku. האינדקס נשמר וההפעלה הבאה תהיה מיידית.","files":"קבצים","readInside":"חיפוש בתוך התוכן","start":"התחלת חיפוש"},
-  "scan":{"phases":{"verifying":"מאמת קבצים","walking":"מאתר קבצים","extracting":"קורא את תוכן המסמכים","embedding":"מנתח משמעות","committing":"שומר את האינדקס","paused":"מושהה","idle":"מסיים","starting":"מתחיל"},"ofFiles":"מתוך {{total}} קבצים","filesSoFar":"קבצים עד כה","finishing":"מסיים","estimating":"מחשב הערכה","onlyFirstTime":"רק בפעם הראשונה. לאחר מכן כל הפעלה תהיה מיידית.","cancel":"ביטול ושינוי תיקיות","cancelFailed":"לא ניתן לבטל: {{error}}","eta":{"seconds":"נותרו כ־{{seconds}} שניות","minutes":"נותרו כ־{{minutes}} דקות ו־{{seconds}} שניות","hours":"נותרו כ־{{hours}} שעות ו־{{minutes}} דקות"},"modelFailedTitle":"החיפוש הסמנטי עדיין אינו מוכן","modelFailedBody":"קובצי המודל לא ירדו. חיפוש לפי מילות מפתח פועל גם בלעדיהם.","modelRetry":"ניסיון הורדה חוזר","modelRetrying":"מנסה שוב…"},
-  "folders":{"title":"איפה נמצאים הקבצים שלך?","lead":"בחר את התיקיות לחיפוש. אפשר לשנות זאת בהמשך.","browse":"בחירת תיקייה…","browseTitle":"בחירת תיקיות לחיפוש","pickMany":"אפשר לבחור כמה שרוצים","nameOnly":"שמות בלבד","nameOnlyHint":"אינדוקס של שמות ונתיבים בלבד: ללא חילוץ טקסט, OCR או חיפוש סמנטי.","pathPlaceholder":"או הקלד נתיב — ~ נתמך, פסיקים מפרידים בין כמה נתיבים","addFolder":"הוספת תיקייה","pickerUnavailable":"בחירת תיקייה אינה זמינה כאן — הקלד נתיב למטה. ({{error}})","folderNotFound":"התיקייה לא נמצאה: {{path}}","notDirectory":"זה אינו נתיב לתיקייה: {{path}}","validationFailed":"לא ניתן לאמת את התיקייה: {{path}}"},
-  "ocr":{"title":"קריאת טקסט בתמונות","lead":"צילומי מסך, סריקות ותמונות יהפכו לניתנים לחיפוש. בחר מנוע.","tesseractNote":"מהיר. כולל זיהוי אנגלית ועברית כאשר מודל Boro מותקן.","ppocrNote":"מומלץ. כ־6 MB, זיהוי טוב בצילומי מסך צפופים.","indraNote":"כ־27 MB, יותר מ־80 שפות וסריקות מסובבות.","notInstalled":"לא הותקן","notInBuild":"לא נכלל בגרסה זו","downloadFailed":"ההורדה נכשלה: {{error}}","verifying":"מאמת {{file}}…","downloadingPercent":"מוריד {{percent}}%","ready":"מוכן","downloading":"מוריד","download":"הורדה"},
-  "mode":{"title":"איך לפתוח את Kensaku?","lead":"אפשר לשנות זאת בכל עת בהגדרות.","aria":"מצב חלון","app":"חלון","launcher":"מפעיל","default":"ברירת מחדל","appCard":"חלון רגיל בשורת המשימות. סגירה מסיימת את Kensaku.","launcherCard":"לחץ על קיצור דרך לפתיחה. Esc או לחיצה מחוץ לחלון יסתירו אותו.","appNote":"סגירת החלון מסיימת את התוכנה.","launcherNote":"סגירה מסתירה את החלון — Kensaku נשאר באזור ההודעות.","escHides":"קיצור לפתיחה","pressShortcut":"הקש קיצור חדש…","change":"שינוי","escCancel":"Esc לביטול","wayland":"ב־Wayland אפשר להגדיר קיצור מערכת לפקודה kensaku --toggle.","closingLauncher":"Esc או לחיצה מחוץ לחלון יסתירו אותו. אפשר לפתוח שוב דרך הסמל או קיצור הדרך."},
-  "autoInstall":{"label":"התקנת עדכונים אוטומטית","description":"Kensaku מוריד עדכונים חתומים ומתקין אותם כשהוא אינו עסוק. אפשר לכבות זאת כאן או בהגדרות."},
-  "footer":{"folders_one":"תיקייה אחת","folders_other":"{{count}} תיקיות","staysLocal":"הכול נשאר במחשב הזה.","downloadToContinue":"הורד את {{engine}} כדי להמשיך.","back":"חזרה","continue":"המשך","startIndexing":"התחלת אינדוקס"},
-  "setupFailed":"ההגדרה נכשלה: {{error}}"
+  "minimize": "מזעור",
+  "theme": "ערכת נושא",
+  "readyMark": "מוכן",
+  "indexingMark": "מאנדקס",
+  "brand": {
+    "found": "נמצא.",
+    "search": "לחיפוש."
+  },
+  "done": {
+    "title": "הכול מוכן לחיפוש.",
+    "pressShortcut": "לחץ על <kbd>{{shortcut}}</kbd> מכל מקום כדי לפתוח את Kensaku.",
+    "openFromTaskbar": "אפשר למצוא את Kensaku בשורת המשימות או ב־Dock.",
+    "closingNote": "Esc או לחיצה מחוץ לחלון יסתירו אותו — Kensaku ימשיך לפעול באזור ההודעות.",
+    "quitNote": "סגירת החלון תסיים את Kensaku. האינדקס נשמר וההפעלה הבאה תהיה מיידית.",
+    "files": "קבצים",
+    "readInside": "חיפוש בתוך התוכן",
+    "start": "התחלת חיפוש"
+  },
+  "scan": {
+    "phases": {
+      "verifying": "מאמת קבצים",
+      "walking": "מאתר קבצים",
+      "extracting": "קורא את תוכן המסמכים",
+      "embedding": "מנתח משמעות",
+      "committing": "שומר את האינדקס",
+      "paused": "מושהה",
+      "idle": "מסיים",
+      "starting": "מתחיל"
+    },
+    "ofFiles": "מתוך {{total}} קבצים",
+    "filesSoFar": "קבצים עד כה",
+    "finishing": "מסיים",
+    "estimating": "מחשב הערכה",
+    "onlyFirstTime": "רק בפעם הראשונה. לאחר מכן כל הפעלה תהיה מיידית.",
+    "cancel": "ביטול ושינוי תיקיות",
+    "cancelFailed": "לא ניתן לבטל: {{error}}",
+    "eta": {
+      "seconds": "נותרו כ־{{seconds}} שניות",
+      "minutes": "נותרו כ־{{minutes}} דקות ו־{{seconds}} שניות",
+      "hours": "נותרו כ־{{hours}} שעות ו־{{minutes}} דקות"
+    },
+    "modelFailedTitle": "החיפוש הסמנטי עדיין אינו מוכן",
+    "modelFailedBody": "קובצי המודל לא ירדו. חיפוש לפי מילות מפתח פועל גם בלעדיהם.",
+    "modelRetry": "ניסיון הורדה חוזר",
+    "modelRetrying": "מנסה שוב…"
+  },
+  "folders": {
+    "title": "איפה נמצאים הקבצים שלך?",
+    "lead": "בחר את התיקיות לחיפוש. אפשר לשנות זאת בהמשך.",
+    "browse": "בחירת תיקייה…",
+    "browseTitle": "בחירת תיקיות לחיפוש",
+    "pickMany": "אפשר לבחור כמה שרוצים",
+    "nameOnly": "שמות בלבד",
+    "nameOnlyHint": "אינדוקס של שמות ונתיבים בלבד: ללא חילוץ טקסט, OCR או חיפוש סמנטי.",
+    "pathPlaceholder": "או הקלד נתיב — ~ נתמך, פסיקים מפרידים בין כמה נתיבים",
+    "addFolder": "הוספת תיקייה",
+    "pickerUnavailable": "בחירת תיקייה אינה זמינה כאן — הקלד נתיב למטה. ({{error}})",
+    "folderNotFound": "התיקייה לא נמצאה: {{path}}",
+    "notDirectory": "זה אינו נתיב לתיקייה: {{path}}",
+    "validationFailed": "לא ניתן לאמת את התיקייה: {{path}}"
+  },
+  "ocr": {
+    "title": "קריאת טקסט בתמונות",
+    "lead": "צילומי מסך, סריקות ותמונות יהפכו לניתנים לחיפוש. בחר מנוע.",
+    "tesseractNote": "נדרש Tesseract מותקן. לאחר בחירתו יורדו מודלי Boro לעברית מודפסת ולכתב רש״י, לצד אנגלית.",
+    "ppocrNote": "מומלץ. כ־6 MB, זיהוי טוב בצילומי מסך צפופים.",
+    "indraNote": "כ־27 MB, יותר מ־80 שפות וסריקות מסובבות.",
+    "notInstalled": "לא הותקן",
+    "notInBuild": "לא נכלל בגרסה זו",
+    "downloadFailed": "ההורדה נכשלה: {{error}}",
+    "verifying": "מאמת {{file}}…",
+    "downloadingPercent": "מוריד {{percent}}%",
+    "ready": "מוכן",
+    "downloading": "מוריד",
+    "download": "הורדה"
+  },
+  "mode": {
+    "title": "איך לפתוח את Kensaku?",
+    "lead": "אפשר לשנות זאת בכל עת בהגדרות.",
+    "aria": "מצב חלון",
+    "app": "חלון",
+    "launcher": "מפעיל",
+    "default": "ברירת מחדל",
+    "appCard": "חלון רגיל בשורת המשימות. סגירה מסיימת את Kensaku.",
+    "launcherCard": "לחץ על קיצור דרך לפתיחה. Esc או לחיצה מחוץ לחלון יסתירו אותו.",
+    "appNote": "סגירת החלון מסיימת את התוכנה.",
+    "launcherNote": "סגירה מסתירה את החלון — Kensaku נשאר באזור ההודעות.",
+    "escHides": "קיצור לפתיחה",
+    "pressShortcut": "הקש קיצור חדש…",
+    "change": "שינוי",
+    "escCancel": "Esc לביטול",
+    "wayland": "ב־Wayland אפשר להגדיר קיצור מערכת לפקודה kensaku --toggle.",
+    "closingLauncher": "Esc או לחיצה מחוץ לחלון יסתירו אותו. אפשר לפתוח שוב דרך הסמל או קיצור הדרך."
+  },
+  "autoInstall": {
+    "label": "התקנת עדכונים אוטומטית",
+    "description": "Kensaku מוריד עדכונים חתומים ומתקין אותם כשהוא אינו עסוק. אפשר לכבות זאת כאן או בהגדרות."
+  },
+  "footer": {
+    "folders_one": "תיקייה אחת",
+    "folders_other": "{{count}} תיקיות",
+    "staysLocal": "הכול נשאר במחשב הזה.",
+    "downloadToContinue": "הורד את {{engine}} כדי להמשיך.",
+    "back": "חזרה",
+    "continue": "המשך",
+    "startIndexing": "התחלת אינדוקס"
+  },
+  "setupFailed": "ההגדרה נכשלה: {{error}}"
 }
