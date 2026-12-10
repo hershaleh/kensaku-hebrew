@@ -394,7 +394,71 @@ pub fn ocr_status() -> OcrStatus {
 /// `.part` file and renamed into place only after it passes a size sanity
 /// check, so a failed attempt never leaves a corrupt language file behind.
 pub fn download_eng_tessdata() -> Result<PathBuf, String> {
-    download_eng_tessdata_to(&tessdata_dir())
+    let english = download_eng_tessdata_to(&tessdata_dir())?;
+    // Install Boro's Hebrew square-print model alongside English. A failure
+    // here must not break the existing English OCR setup.
+    if let Err(error) = download_boro_heb4_tessdata() {
+        eprintln!("[Kensaku OCR] Hebrew model download failed: {error}");
+    }
+    reset_tesseract_probe();
+    Ok(english)
+}
+
+/// Downloads Boro's Hebrew square-print model into Kensaku's private tessdata.
+pub fn download_boro_heb4_tessdata() -> Result<PathBuf, String> {
+    const URL: &str = "https://raw.githubusercontent.com/boro11204/hebrew-ocr-offline/main/models/heb4.traineddata";
+    const MIN_BYTES: u64 = 3_000_000;
+    let dir = tessdata_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| {
+        format!("Failed to create tessdata directory {}: {}", dir.display(), e)
+    })?;
+    let target = dir.join("heb4.traineddata");
+    if let Ok(metadata) = std::fs::metadata(&target)
+        && metadata.is_file()
+        && metadata.len() > MIN_BYTES
+    {
+        return Ok(target);
+    }
+
+    let part = dir.join("heb4.traineddata.part");
+    let _ = std::fs::remove_file(&part);
+    let download = (|| -> Result<u64, String> {
+        let response = match ureq::get(URL).timeout(Duration::from_secs(600)).call() {
+            Ok(response) => response,
+            Err(ureq::Error::Status(code, _)) => return Err(format!("Download failed: HTTP {}", code)),
+            Err(error) => return Err(format!("Download failed: {}", error)),
+        };
+        let status = response.status();
+        let mut reader = response.into_reader();
+        let mut file = File::create(&part)
+            .map_err(|e| format!("Failed to create {}: {}", part.display(), e))?;
+        let written = std::io::copy(&mut reader, &mut file)
+            .map_err(|e| format!("HTTP {}: download interrupted: {}", status, e))?;
+        file.flush().map_err(|e| format!("Failed to flush {}: {}", part.display(), e))?;
+        file.sync_all().map_err(|e| format!("Failed to sync {}: {}", part.display(), e))?;
+        Ok(written)
+    })();
+
+    let written = match download {
+        Ok(written) => written,
+        Err(error) => {
+            let _ = std::fs::remove_file(&part);
+            return Err(error);
+        }
+    };
+    if written <= MIN_BYTES {
+        let _ = std::fs::remove_file(&part);
+        return Err(format!("Downloaded heb4.traineddata is too small ({} bytes)", written));
+    }
+    if let Err(first) = std::fs::rename(&part, &target) {
+        let _ = std::fs::remove_file(&target);
+        if let Err(second) = std::fs::rename(&part, &target) {
+            let _ = std::fs::remove_file(&part);
+            return Err(format!("Failed to finalize {}: {} (initial rename: {})", target.display(), second, first));
+        }
+    }
+    reset_tesseract_probe();
+    Ok(target)
 }
 
 fn download_eng_tessdata_to(dir: &Path) -> Result<PathBuf, String> {
@@ -644,11 +708,13 @@ fn tesseract_lang_arg() -> Option<String> {
     if chosen.is_empty() {
         // No explicit setting (or none of it is installed): fall back to
         // English when present, then to whatever single language exists.
-        if available
-            .iter()
-            .any(|lang| lang.eq_ignore_ascii_case("eng"))
-        {
+        if available.iter().any(|lang| lang.eq_ignore_ascii_case("eng")) {
             chosen.push("eng".to_string());
+            // Read English and Boro's Hebrew square-print model together by
+            // default when both are installed.
+            if available.iter().any(|lang| lang.eq_ignore_ascii_case("heb4")) {
+                chosen.push("heb4".to_string());
+            }
         } else if available.len() == 1 {
             chosen.push(available[0].clone());
         }
