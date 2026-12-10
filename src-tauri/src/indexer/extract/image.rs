@@ -4,6 +4,7 @@ use std::fs::File;
 use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+#[cfg(windows)]
 use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -407,6 +408,10 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         if executable.is_file() {
             download_eng_tessdata()?;
             return Ok(executable);
+        }
+        if tesseract_available() {
+            download_eng_tessdata()?;
+            return Ok(tesseract_program());
         }
         std::fs::create_dir_all(&root).map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
         let installer = root.join("tesseract-installer.exe");
