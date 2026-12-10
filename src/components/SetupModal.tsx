@@ -11,8 +11,8 @@ import { Switch } from "./settings/kit";
 import type { IndexingStatus, KensakuConfig, OcrEngine, OcrStatus, ModelsStatus } from "../types";
 import { appendUniqueDirectories, validateDirectories } from "../lib/setupDirectories";
 
-/* First run: three screens, one decision each.
-   1 Welcome → 2 Pick folders → 3 Exclusions + start. */
+/* First run: three core screens, plus an optional Hebrew OCR add-on
+   between the original OCR engine choice and the final setup screen. */
 
 const DEFAULT_EXCLUSIONS = [
   "node_modules", ".git", "target", "dist", "build", "out",
@@ -505,7 +505,11 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
         <div className="section-enter flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto pt-2">
           <div className="space-y-2">
             <h1 className="t-title text-fg">{t("ocr.hebrew.title")}</h1>
-            <p className="t-lead text-muted">{t("ocr.hebrew.lead")}</p>
+            <p className="t-lead text-muted">
+              {t("ocr.hebrew.lead", {
+                engine: selectedOcrEngine === "accurate" ? "PP-OCRv6" : selectedOcrEngine === "indra" ? "Indra OCR" : "Tesseract",
+              })}
+            </p>
           </div>
 
           <div className="space-y-3">
