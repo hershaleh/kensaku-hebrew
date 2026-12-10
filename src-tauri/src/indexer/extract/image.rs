@@ -4,6 +4,7 @@ use std::fs::File;
 use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -202,6 +203,12 @@ fn tesseract_program() -> PathBuf {
         "tesseract"
     };
 
+    // Kensaku-private Tesseract installation takes precedence over system copies.
+    let private = crate::config::KensakuConfig::config_dir().join("tesseract").join(name);
+    if private.is_file() {
+        return private;
+    }
+
     // A copy shipped inside the app wins over whatever the user installed,
     // so OCR behaves the same on every machine the app is installed on.
     for candidate in bundled_tesseract_paths(name) {
@@ -386,6 +393,48 @@ pub fn ocr_status() -> OcrStatus {
     }
 
     build_status(engine_present, languages, dir, error)
+}
+
+/// Downloads and silently installs a private Windows Tesseract runtime.
+pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
+    #[cfg(windows)]
+    {
+        const URL: &str = "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe";
+        const EXPECTED_SHA256: &str = "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9";
+        let root = crate::config::KensakuConfig::config_dir();
+        let install_dir = root.join("tesseract");
+        let executable = install_dir.join("tesseract.exe");
+        if executable.is_file() {
+            return Ok(executable);
+        }
+        std::fs::create_dir_all(&root).map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
+        let installer = root.join("tesseract-installer.exe");
+        let response = ureq::get(URL).timeout(Duration::from_secs(900)).call()
+            .map_err(|e| format!("Tesseract download failed: {e}"))?;
+        let mut file = File::create(&installer).map_err(|e| format!("Cannot save Tesseract installer: {e}"))?;
+        std::io::copy(&mut response.into_reader(), &mut file)
+            .map_err(|e| format!("Tesseract download was interrupted: {e}"))?;
+        file.sync_all().map_err(|e| format!("Cannot finish Tesseract download: {e}"))?;
+        drop(file);
+        let bytes = std::fs::read(&installer).map_err(|e| format!("Cannot verify Tesseract installer: {e}"))?;
+        let digest = format!("{:x}", Sha256::digest(&bytes));
+        if digest != EXPECTED_SHA256 {
+            let _ = std::fs::remove_file(&installer);
+            return Err("Tesseract installer checksum did not match; the downloaded file was discarded.".into());
+        }
+        let status = Command::new(&installer).arg("/S").arg(format!("/D={}", install_dir.display())).status()
+            .map_err(|e| format!("Could not start Tesseract installer: {e}"))?;
+        let _ = std::fs::remove_file(&installer);
+        if !status.success() || !executable.is_file() {
+            return Err("Tesseract installation did not complete. Windows may have blocked the installer.".into());
+        }
+        reset_tesseract_probe();
+        Ok(executable)
+    }
+    #[cfg(not(windows))]
+    {
+        Err("Automatic Tesseract installation is currently supported on Windows. Install Tesseract with your system package manager, then retry.".into())
+    }
 }
 
 /// Downloads `eng.traineddata` into [`tessdata_dir`] and returns its path.
