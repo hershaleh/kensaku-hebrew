@@ -957,10 +957,13 @@ fn tesseract_ocr_with_languages(path: &Path, languages: &[String]) -> crate::ocr
         .filter(|lang| available.iter().any(|item| item.eq_ignore_ascii_case(lang)))
         .cloned()
         .collect();
-    let langs = if explicit.is_empty() {
-        tesseract_lang_arg()
-    } else {
+    let langs = if !languages.is_empty() {
+        if explicit.is_empty() {
+            return OcrOutcome::Unavailable;
+        }
         Some(explicit.join("+"))
+    } else {
+        tesseract_lang_arg()
     };
     if let Some(langs) = langs {
         command.arg("-l").arg(langs);
