@@ -35,10 +35,22 @@ import ruSetup from "../locales/ru/setup.json";
 import ruErrors from "../locales/ru/errors.json";
 import ruWhatsNew from "../locales/ru/whatsNew.json";
 
+import heCommon from "../locales/he/common.json";
+import heSearch from "../locales/he/search.json";
+import heHome from "../locales/he/home.json";
+import heResults from "../locales/he/results.json";
+import heDetails from "../locales/he/details.json";
+import heHelp from "../locales/he/help.json";
+import heSettings from "../locales/he/settings.json";
+import heSetup from "../locales/he/setup.json";
+import heErrors from "../locales/he/errors.json";
+import heWhatsNew from "../locales/he/whatsNew.json";
+
 export const SUPPORTED_LANGUAGES = {
   en: "English",
   zh: "中文",
   ru: "Русский",
+  he: "עברית",
 } as const;
 
 export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
@@ -79,6 +91,18 @@ const resources = {
     setup: ruSetup,
     errors: ruErrors,
     whatsNew: ruWhatsNew,
+  },
+  he: {
+    common: heCommon,
+    search: heSearch,
+    home: heHome,
+    results: heResults,
+    details: heDetails,
+    help: heHelp,
+    settings: heSettings,
+    setup: heSetup,
+    errors: heErrors,
+    whatsNew: heWhatsNew,
   },
 };
 
