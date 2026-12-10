@@ -21,7 +21,7 @@ pub const NONE: &str = "none";
 /// existing indexes pick up the fix without a manual rebuild.
 ///
 /// - 2: PP-OCR keeps spaces between words; scanned PDFs are decoded properly.
-pub const OCR_REVISION: u32 = 3;
+pub const OCR_REVISION: u32 = 4;
 
 /// Result of one OCR attempt.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -289,10 +289,11 @@ pub fn signature() -> String {
     // The image-size cap is part of "what OCR would produce": raising it
     // must re-read images that were skipped.
     format!(
-        "{}:{}:{}",
+        "{}:{}:{}:{}",
         usable_engine(),
         OCR_REVISION,
-        crate::indexer::extract::image::ocr_max_image_bytes()
+        crate::indexer::extract::image::ocr_max_image_bytes(),
+        crate::indexer::extract::ocr_hebrew_models().join("+")
     )
 }
 
