@@ -1334,7 +1334,10 @@ pub async fn complete_setup(
         config.auto_install_updates = auto_install;
     }
     if let Some(models) = ocr_hebrew_models {
-        config.ocr_hebrew_models = models.into_iter().filter(|m| m == "heb4" || m == "heb_rashi7").collect();
+        config.ocr_hebrew_models = models
+            .into_iter()
+            .filter(|model| model == "heb4" || model == "heb_rashi7")
+            .collect();
     }
     config.is_setup_complete = true;
     config.first_scan_done = false;
