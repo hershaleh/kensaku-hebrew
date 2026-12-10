@@ -30,6 +30,9 @@ static OCR_ENABLED: AtomicBool = AtomicBool::new(true);
 /// installed languages" (English first).
 static OCR_LANGUAGES: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+/// Optional Hebrew models run in a second Tesseract pass, independently of the main OCR engine.
+static OCR_HEBREW_MODELS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
 /// Updates the process-wide OCR setting. Called whenever the config is loaded or
 /// saved so image indexing follows the user's choice immediately.
 pub fn set_ocr_enabled(enabled: bool) {
@@ -40,6 +43,16 @@ pub fn set_ocr_languages(languages: Vec<String>) {
     if let Ok(mut slot) = OCR_LANGUAGES.lock() {
         *slot = languages;
     }
+}
+
+pub fn set_ocr_hebrew_models(models: Vec<String>) {
+    if let Ok(mut slot) = OCR_HEBREW_MODELS.lock() {
+        *slot = models.into_iter().filter(|m| m == "heb4" || m == "heb_rashi7").collect();
+    }
+}
+
+pub fn ocr_hebrew_models() -> Vec<String> {
+    OCR_HEBREW_MODELS.lock().map(|models| models.clone()).unwrap_or_default()
 }
 
 pub fn ocr_languages() -> Vec<String> {
