@@ -554,7 +554,7 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
           <p className="text-[11px] leading-[17px] text-subtle">{t("ocr.hebrew.keepOriginal")}</p>
         </div>
         <Footer>
-          <button type="button" onClick={() => { setShowHebrewStep(false); setStep(2); }} className="btn btn-ghost h-10">
+          <button type="button" onClick={() => { setSelectedHebrewModels([]); setShowHebrewStep(false); setStep(2); }} className="btn btn-ghost h-10">
             {t("ocr.hebrew.skip")}
           </button>
           <button
