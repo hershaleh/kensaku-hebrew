@@ -879,6 +879,28 @@ pub async fn download_ocr_language() -> Result<OcrStatus, String> {
     .map_err(|e| format!("OCR download task failed: {}", e))?
 }
 
+/// Downloads the optional Boro Hebrew print model into the private tessdata folder.
+#[tauri::command]
+pub async fn download_ocr_heb4() -> Result<OcrStatus, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        image::download_boro_heb4_tessdata()?;
+        Ok::<OcrStatus, String>(image::ocr_status())
+    })
+    .await
+    .map_err(|e| format!("Hebrew OCR download task failed: {}", e))?
+}
+
+/// Downloads the optional Boro Hebrew Rashi model into the private tessdata folder.
+#[tauri::command]
+pub async fn download_ocr_heb_rashi7() -> Result<OcrStatus, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        image::download_boro_heb_rashi7_tessdata()?;
+        Ok::<OcrStatus, String>(image::ocr_status())
+    })
+    .await
+    .map_err(|e| format!("Hebrew Rashi OCR download task failed: {}", e))?
+}
+
 /// Reports the optional accurate OCR pack inventory.
 #[tauri::command]
 pub async fn get_ocr_pack_status() -> Result<crate::models::ModelsStatus, String> {
