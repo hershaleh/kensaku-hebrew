@@ -398,7 +398,10 @@ pub fn download_eng_tessdata() -> Result<PathBuf, String> {
     // Install Boro's Hebrew square-print model alongside English. A failure
     // here must not break the existing English OCR setup.
     if let Err(error) = download_boro_heb4_tessdata() {
-        eprintln!("[Kensaku OCR] Hebrew model download failed: {error}");
+        eprintln!("[Kensaku OCR] Hebrew print model download failed: {error}");
+    }
+    if let Err(error) = download_boro_heb_rashi7_tessdata() {
+        eprintln!("[Kensaku OCR] Hebrew Rashi model download failed: {error}");
     }
     reset_tesseract_probe();
     Ok(english)
@@ -449,6 +452,63 @@ pub fn download_boro_heb4_tessdata() -> Result<PathBuf, String> {
     if written <= MIN_BYTES {
         let _ = std::fs::remove_file(&part);
         return Err(format!("Downloaded heb4.traineddata is too small ({} bytes)", written));
+    }
+    if let Err(first) = std::fs::rename(&part, &target) {
+        let _ = std::fs::remove_file(&target);
+        if let Err(second) = std::fs::rename(&part, &target) {
+            let _ = std::fs::remove_file(&part);
+            return Err(format!("Failed to finalize {}: {} (initial rename: {})", target.display(), second, first));
+        }
+    }
+    reset_tesseract_probe();
+    Ok(target)
+}
+
+/// Downloads Boro's Hebrew Rashi-script model into Kensaku's private tessdata.
+pub fn download_boro_heb_rashi7_tessdata() -> Result<PathBuf, String> {
+    const URL: &str = "https://raw.githubusercontent.com/boro11204/hebrew-ocr-offline/main/models/heb_rashi7.traineddata";
+    const MIN_BYTES: u64 = 5_000_000;
+    let dir = tessdata_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| {
+        format!("Failed to create tessdata directory {}: {}", dir.display(), e)
+    })?;
+    let target = dir.join("heb_rashi7.traineddata");
+    if let Ok(metadata) = std::fs::metadata(&target)
+        && metadata.is_file()
+        && metadata.len() > MIN_BYTES
+    {
+        return Ok(target);
+    }
+
+    let part = dir.join("heb_rashi7.traineddata.part");
+    let _ = std::fs::remove_file(&part);
+    let download = (|| -> Result<u64, String> {
+        let response = match ureq::get(URL).timeout(Duration::from_secs(600)).call() {
+            Ok(response) => response,
+            Err(ureq::Error::Status(code, _)) => return Err(format!("Download failed: HTTP {}", code)),
+            Err(error) => return Err(format!("Download failed: {}", error)),
+        };
+        let status = response.status();
+        let mut reader = response.into_reader();
+        let mut file = File::create(&part)
+            .map_err(|e| format!("Failed to create {}: {}", part.display(), e))?;
+        let written = std::io::copy(&mut reader, &mut file)
+            .map_err(|e| format!("HTTP {}: download interrupted: {}", status, e))?;
+        file.flush().map_err(|e| format!("Failed to flush {}: {}", part.display(), e))?;
+        file.sync_all().map_err(|e| format!("Failed to sync {}: {}", part.display(), e))?;
+        Ok(written)
+    })();
+
+    let written = match download {
+        Ok(written) => written,
+        Err(error) => {
+            let _ = std::fs::remove_file(&part);
+            return Err(error);
+        }
+    };
+    if written <= MIN_BYTES {
+        let _ = std::fs::remove_file(&part);
+        return Err(format!("Downloaded heb_rashi7.traineddata is too small ({} bytes)", written));
     }
     if let Err(first) = std::fs::rename(&part, &target) {
         let _ = std::fs::remove_file(&target);
