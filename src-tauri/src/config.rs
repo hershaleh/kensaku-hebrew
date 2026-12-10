@@ -172,6 +172,9 @@ pub struct KensakuConfig {
     /// because `-l` was never passed, whatever the user had installed.
     #[serde(default)]
     pub ocr_languages: Vec<String>,
+    /// Optional Boro Hebrew OCR models run as an additional pass.
+    #[serde(default)]
+    pub ocr_hebrew_models: Vec<String>,
     /// Beta visual-search model pack. This only gates the Beta settings tab and
     /// model download; it is intentionally not wired into search yet.
     #[serde(default)]
@@ -488,6 +491,7 @@ impl Default for KensakuConfig {
             ocr_enabled: true,
             ocr_max_image_bytes: 0,
             ocr_languages: Vec::new(),
+            ocr_hebrew_models: Vec::new(),
             ocr_engine: default_ocr_engine(),
             app_mode: default_app_mode(),
             close_to_background: true,
