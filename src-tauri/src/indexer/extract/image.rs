@@ -822,9 +822,9 @@ pub fn ocr_decoded_image(image: &DynamicImage) -> crate::ocr::OcrOutcome {
     {
         return original;
     }
-    let hebrew = tesseract_ocr_with_languages(&tmp, &models);
+    let combined = append_hebrew_pass(&tmp, original);
     let _ = std::fs::remove_file(&tmp);
-    merge_ocr_outcomes(original, hebrew)
+    combined
 }
 
 /// Extracts text from an image via OCR. `None` for no text or no engine;
@@ -838,9 +838,13 @@ pub fn extract_image_ocr(path: &Path) -> Option<String> {
 
 fn append_hebrew_pass(path: &Path, original: crate::ocr::OcrOutcome) -> crate::ocr::OcrOutcome {
     let models = crate::indexer::extract::ocr_hebrew_models();
-    if models.is_empty() || !tesseract_usable() { return original; }
-    let hebrew = tesseract_ocr_with_languages(path, &models);
-    merge_ocr_outcomes(original, hebrew)
+    if models.is_empty() || !tesseract_usable() {
+        return original;
+    }
+    models.iter().fold(original, |combined, model| {
+        let hebrew = tesseract_ocr_with_languages(path, std::slice::from_ref(model));
+        merge_ocr_outcomes(combined, hebrew)
+    })
 }
 
 fn merge_ocr_outcomes(
