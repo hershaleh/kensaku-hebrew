@@ -398,6 +398,11 @@ pub fn ocr_status() -> OcrStatus {
 
 /// Downloads and silently installs a private Windows Tesseract runtime.
 pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
+    if tesseract_available() {
+        download_eng_tessdata()?;
+        return Ok(tesseract_program());
+    }
+
     #[cfg(windows)]
     {
         const URL: &str = "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe";
@@ -408,10 +413,6 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         if executable.is_file() {
             download_eng_tessdata()?;
             return Ok(executable);
-        }
-        if tesseract_available() {
-            download_eng_tessdata()?;
-            return Ok(tesseract_program());
         }
         std::fs::create_dir_all(&root).map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
         let installer = root.join("tesseract-installer.exe");
@@ -456,7 +457,10 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
     }
     #[cfg(not(windows))]
     {
-        Err("Automatic Tesseract installation is currently supported on Windows. Install Tesseract with your system package manager, then retry.".into())
+        Err(
+            "Tesseract is not installed. Automatic installation is available on Windows; on macOS and Linux, install it with your system package manager, then retry."
+                .into(),
+        )
     }
 }
 
