@@ -78,7 +78,7 @@
       "mark": "Optional Hebrew OCR",
       "brand": "an optional addition.",
       "title": "Add Hebrew OCR too?",
-      "lead": "Keep the OCR engine you just selected. You can optionally add Hebrew recognition models alongside it.",
+      "lead": "You selected {{engine}}. Keep it as your original engine and optionally add Hebrew recognition models alongside it.",
       "printTitle": "Modern printed Hebrew",
       "printDescription": "For regular square Hebrew letters in screenshots, scans and photos.",
       "rashiTitle": "Rashi script",
