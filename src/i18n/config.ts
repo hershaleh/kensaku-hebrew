@@ -126,6 +126,7 @@ i18n
       "settings",
       "setup",
       "errors",
+      "whatsNew",
     ],
     interpolation: { escapeValue: false },
     detection: {
