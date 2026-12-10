@@ -75,6 +75,10 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
   const [indraPackStatus, setIndraPackStatus] = useState<ModelsStatus | null>(null);
   const [indraPackBusy, setIndraPackBusy] = useState(false);
   const [selectedOcrEngine, setSelectedOcrEngine] = useState<OcrEngine | null>(null);
+  const [showHebrewStep, setShowHebrewStep] = useState(false);
+  const [selectedHebrewModels, setSelectedHebrewModels] = useState<string[]>([]);
+  const [hebrewBusy, setHebrewBusy] = useState(false);
+  const [hebrewError, setHebrewError] = useState<string | null>(null);
   const [packError, setPackError] = useState<string | null>(null);
   const [shortcut, setShortcut] = useState("Alt+Space");
   // New installs default to launcher mode: one shortcut away, always.
@@ -371,6 +375,40 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
     }
   };
 
+  const installHebrewModels = async () => {
+    if (selectedHebrewModels.length === 0) {
+      setShowHebrewStep(false);
+      setStep(2);
+      return;
+    }
+    if (!ocrStatus?.engine_present) {
+      setHebrewError(t("ocr.hebrew.tesseractRequired"));
+      return;
+    }
+    setHebrewBusy(true);
+    setHebrewError(null);
+    try {
+      if (selectedHebrewModels.includes("heb4")) {
+        setOcrStatus(await invoke<OcrStatus>("download_ocr_heb4"));
+      }
+      if (selectedHebrewModels.includes("heb_rashi7")) {
+        setOcrStatus(await invoke<OcrStatus>("download_ocr_heb_rashi7"));
+      }
+      setShowHebrewStep(false);
+      setStep(2);
+    } catch (err) {
+      setHebrewError(t("ocr.downloadFailed", { error: String(err) }));
+    } finally {
+      setHebrewBusy(false);
+    }
+  };
+
+  const toggleHebrewModel = (model: string) => {
+    setSelectedHebrewModels((current) =>
+      current.includes(model) ? current.filter((item) => item !== model) : [...current, model],
+    );
+  };
+
   const handleFinish = async () => {
     if (selectedDirs.length === 0) return;
     setIsSubmitting(true);
@@ -456,6 +494,78 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
       {theme === "light" ? <Moon className="h-4 w-4" strokeWidth={1.75} /> : <Sun className="h-4 w-4" strokeWidth={1.75} />}
     </button>
   );
+
+  if (showHebrewStep) {
+    return (
+      <Shell
+        mark={t("ocr.hebrew.mark")}
+        trailing={<>{themeButton}{minimizeButton}</>}
+        brand={<BrandMoment word="עברית" gloss={t("ocr.hebrew.brand")} />}
+      >
+        <div className="section-enter flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto pt-2">
+          <div className="space-y-2">
+            <h1 className="t-title text-fg">{t("ocr.hebrew.title")}</h1>
+            <p className="t-lead text-muted">{t("ocr.hebrew.lead")}</p>
+          </div>
+
+          <div className="space-y-3">
+            <label className="surface flex cursor-pointer items-center gap-3 p-4 transition-colors hover:bg-elevated">
+              <input
+                type="checkbox"
+                checked={selectedHebrewModels.includes("heb4")}
+                onChange={() => toggleHebrewModel("heb4")}
+                className="h-4 w-4 accent-[var(--ink)]"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-medium text-fg">{t("ocr.hebrew.printTitle")}</span>
+                <span className="block text-[12px] leading-[18px] text-muted">{t("ocr.hebrew.printDescription")}</span>
+              </span>
+              <span className="font-mono text-[10px] text-subtle">heb4</span>
+            </label>
+            <label className="surface flex cursor-pointer items-center gap-3 p-4 transition-colors hover:bg-elevated">
+              <input
+                type="checkbox"
+                checked={selectedHebrewModels.includes("heb_rashi7")}
+                onChange={() => toggleHebrewModel("heb_rashi7")}
+                className="h-4 w-4 accent-[var(--ink)]"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-medium text-fg">{t("ocr.hebrew.rashiTitle")}</span>
+                <span className="block text-[12px] leading-[18px] text-muted">{t("ocr.hebrew.rashiDescription")}</span>
+              </span>
+              <span className="font-mono text-[10px] text-subtle">heb_rashi7</span>
+            </label>
+          </div>
+
+          {!ocrStatus?.engine_present && (
+            <p className="rounded-control bg-accent-soft px-3 py-2 text-[12px] leading-[18px] text-muted">
+              {t("ocr.hebrew.tesseractRequired")}
+            </p>
+          )}
+          {hebrewError && (
+            <p className="flex items-start gap-2 break-words rounded-control bg-danger/10 px-3 py-2 text-[12px] text-danger">
+              <X className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {hebrewError}
+            </p>
+          )}
+          <p className="text-[11px] leading-[17px] text-subtle">{t("ocr.hebrew.keepOriginal")}</p>
+        </div>
+        <Footer>
+          <button type="button" onClick={() => { setShowHebrewStep(false); setStep(2); }} className="btn btn-ghost h-10">
+            {t("ocr.hebrew.skip")}
+          </button>
+          <button
+            type="button"
+            onClick={installHebrewModels}
+            disabled={hebrewBusy || selectedHebrewModels.length === 0 || !ocrStatus?.engine_present}
+            className="btn btn-primary h-10 px-5"
+          >
+            {hebrewBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {hebrewBusy ? t("ocr.hebrew.installing") : t("ocr.hebrew.install")}
+          </button>
+        </Footer>
+      </Shell>
+    );
+  }
 
   if (done) {
     const files = scanStatus?.files_indexed ?? 0;
@@ -899,7 +1009,7 @@ export function SetupModal({ onSetupCompleted }: { onSetupCompleted: () => void 
           {step === 1 && (
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => setShowHebrewStep(true)}
               disabled={selectedDirs.length === 0 || !ocrReady}
               className="btn btn-primary h-10 px-5"
             >
