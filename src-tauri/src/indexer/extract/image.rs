@@ -675,7 +675,7 @@ pub fn ocr_image(path: &Path) -> crate::ocr::OcrOutcome {
         return OcrOutcome::NoText;
     }
 
-    match crate::ocr::usable_engine() {
+    let original = match crate::ocr::usable_engine() {
         INDRA => match crate::ocr_indra::extract_image(path) {
             OcrOutcome::Unavailable if crate::ocr::accurate_available() => {
                 crate::ocr::extract_image_ocr(path)
@@ -691,7 +691,8 @@ pub fn ocr_image(path: &Path) -> crate::ocr::OcrOutcome {
         },
         TESSERACT => tesseract_ocr(path),
         _ => OcrOutcome::Unavailable,
-    }
+    };
+    append_hebrew_pass(path, original)
 }
 
 /// Reads text from a decoded image (a scanned PDF page).
@@ -729,7 +730,14 @@ pub fn ocr_decoded_image(image: &DynamicImage) -> crate::ocr::OcrOutcome {
         },
         TESSERACT => via_tesseract(image),
         _ => OcrOutcome::Unavailable,
-    }
+    };
+    let models = crate::indexer::extract::ocr_hebrew_models();
+    if models.is_empty() || !tesseract_usable() { return original; }
+    let tmp = std::env::temp_dir().join(format!("kensaku-hebrew-ocr-{}-{}.png", std::process::id(), THUMB_TMP_SEQ.fetch_add(1, Ordering::Relaxed)));
+    if image.save_with_format(&tmp, image::ImageFormat::Png).is_err() { return original; }
+    let hebrew = tesseract_ocr_with_languages(&tmp, &models);
+    let _ = std::fs::remove_file(&tmp);
+    merge_ocr_outcomes(original, hebrew)
 }
 
 /// Extracts text from an image via OCR. `None` for no text or no engine;
@@ -738,6 +746,31 @@ pub fn extract_image_ocr(path: &Path) -> Option<String> {
     match ocr_image(path) {
         crate::ocr::OcrOutcome::Text(text) => Some(text),
         _ => None,
+    }
+}
+
+fn append_hebrew_pass(path: &Path, original: crate::ocr::OcrOutcome) -> crate::ocr::OcrOutcome {
+    let models = crate::indexer::extract::ocr_hebrew_models();
+    if models.is_empty() || !tesseract_usable() { return original; }
+    let hebrew = tesseract_ocr_with_languages(path, &models);
+    merge_ocr_outcomes(original, hebrew)
+}
+
+fn merge_ocr_outcomes(original: crate::ocr::OcrOutcome, hebrew: crate::ocr::OcrOutcome) -> crate::ocr::OcrOutcome {
+    use crate::ocr::OcrOutcome;
+    let primary = match original { OcrOutcome::Text(text) => Some(text), _ => None };
+    let extra = match hebrew { OcrOutcome::Text(text) => Some(text), _ => None };
+    match (primary, extra) {
+        (Some(a), Some(b)) if !a.trim().is_empty() && !b.trim().is_empty() => {
+            let mut lines: Vec<String> = a.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect();
+            for line in b.lines().map(str::trim).filter(|l| !l.is_empty()) {
+                if !lines.iter().any(|existing| existing.eq_ignore_ascii_case(line)) { lines.push(line.to_string()); }
+            }
+            OcrOutcome::Text(lines.join("\n"))
+        }
+        (Some(a), _) => OcrOutcome::Text(a),
+        (_, Some(b)) => OcrOutcome::Text(b),
+        _ => OcrOutcome::NoText,
     }
 }
 
@@ -764,11 +797,6 @@ fn tesseract_lang_arg() -> Option<String> {
         // English when present, then to whatever single language exists.
         if available.iter().any(|lang| lang.eq_ignore_ascii_case("eng")) {
             chosen.push("eng".to_string());
-            // Read English and Boro's Hebrew square-print model together by
-            // default when both are installed.
-            if available.iter().any(|lang| lang.eq_ignore_ascii_case("heb4")) {
-                chosen.push("heb4".to_string());
-            }
         } else if available.len() == 1 {
             chosen.push(available[0].clone());
         }
@@ -783,6 +811,10 @@ fn tesseract_lang_arg() -> Option<String> {
 
 /// Runs Tesseract on an image file.
 fn tesseract_ocr(path: &Path) -> crate::ocr::OcrOutcome {
+    tesseract_ocr_with_languages(path, &[])
+}
+
+fn tesseract_ocr_with_languages(path: &Path, languages: &[String]) -> crate::ocr::OcrOutcome {
     use crate::ocr::OcrOutcome;
     // Try tesseract (available on Linux and macOS with Homebrew).
     //
@@ -819,9 +851,12 @@ fn tesseract_ocr(path: &Path) -> crate::ocr::OcrOutcome {
 
     // Without `-l`, every image is read as English regardless of the language
     // data the user installed.
-    if let Some(langs) = tesseract_lang_arg() {
-        command.arg("-l").arg(langs);
-    }
+    let available = installed_tesseract_languages();
+    let explicit: Vec<String> = languages.iter()
+        .filter(|lang| available.iter().any(|item| item.eq_ignore_ascii_case(lang)))
+        .cloned().collect();
+    let langs = if explicit.is_empty() { tesseract_lang_arg() } else { Some(explicit.join("+")) };
+    if let Some(langs) = langs { command.arg("-l").arg(langs); }
 
     // Prefer Kensaku's private language data when it has been downloaded, but
     // never override a working system installation.
