@@ -63,7 +63,7 @@
   "ocr": {
     "title": "Read the text in your images",
     "lead": "Screenshots, scans and photos become searchable. Pick an engine.",
-    "tesseractNote": "Original Tesseract engine. English data is installed when needed; optional Hebrew models are offered in the next step.",
+    "tesseractNote": "Original Tesseract engine. Even if you choose another engine now, Tesseract will be downloaded automatically if you add Hebrew OCR in the next step.",
     "ppocrNote": "Recommended. ~6 MB, highest recall on dense UI screenshots, fastest batch throughput.",
     "indraNote": "~27 MB, 80+ languages, rotated/skewed scans; comparable recall, slightly slower.",
     "notInstalled": "Not installed",
@@ -84,7 +84,7 @@
       "rashiTitle": "Rashi script",
       "rashiDescription": "For Hebrew text printed in Rashi type.",
       "keepOriginal": "These are optional add-ons. Your original OCR engine selection will not be changed.",
-      "tesseractRequired": "The Hebrew add-ons use Tesseract. Install Tesseract first to use them; your selected original engine remains unchanged.",
+      "tesseractRequired": "Tesseract is required for the additional Hebrew recognition pass.",
       "install": "Install selected models",
       "installing": "Installing…",
       "skip": "Not now",
