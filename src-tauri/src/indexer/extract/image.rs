@@ -415,24 +415,38 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         }
         std::fs::create_dir_all(&root).map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
         let installer = root.join("tesseract-installer.exe");
-        let response = ureq::get(URL).timeout(Duration::from_secs(900)).call()
+        let response = ureq::get(URL)
+            .timeout(Duration::from_secs(900))
+            .call()
             .map_err(|e| format!("Tesseract download failed: {e}"))?;
-        let mut file = File::create(&installer).map_err(|e| format!("Cannot save Tesseract installer: {e}"))?;
+        let mut file = File::create(&installer)
+            .map_err(|e| format!("Cannot save Tesseract installer: {e}"))?;
         std::io::copy(&mut response.into_reader(), &mut file)
             .map_err(|e| format!("Tesseract download was interrupted: {e}"))?;
-        file.sync_all().map_err(|e| format!("Cannot finish Tesseract download: {e}"))?;
+        file.sync_all()
+            .map_err(|e| format!("Cannot finish Tesseract download: {e}"))?;
         drop(file);
-        let bytes = std::fs::read(&installer).map_err(|e| format!("Cannot verify Tesseract installer: {e}"))?;
+        let bytes = std::fs::read(&installer)
+            .map_err(|e| format!("Cannot verify Tesseract installer: {e}"))?;
         let digest = format!("{:x}", Sha256::digest(&bytes));
         if digest != EXPECTED_SHA256 {
             let _ = std::fs::remove_file(&installer);
-            return Err("Tesseract installer checksum did not match; the downloaded file was discarded.".into());
+            return Err(
+                "Tesseract installer checksum did not match; the downloaded file was discarded."
+                    .into(),
+            );
         }
-        let status = Command::new(&installer).arg("/S").arg(format!("/D={}", install_dir.display())).status()
+        let status = Command::new(&installer)
+            .arg("/S")
+            .arg(format!("/D={}", install_dir.display()))
+            .status()
             .map_err(|e| format!("Could not start Tesseract installer: {e}"))?;
         let _ = std::fs::remove_file(&installer);
         if !status.success() || !executable.is_file() {
-            return Err("Tesseract installation did not complete. Windows may have blocked the installer.".into());
+            return Err(
+                "Tesseract installation did not complete. Windows may have blocked the installer."
+                    .into(),
+            );
         }
         // The private tessdata directory overrides the installer directory,
         // so keep the English model alongside the optional Hebrew models.
@@ -790,9 +804,20 @@ pub fn ocr_decoded_image(image: &DynamicImage) -> crate::ocr::OcrOutcome {
         _ => OcrOutcome::Unavailable,
     };
     let models = crate::indexer::extract::ocr_hebrew_models();
-    if models.is_empty() || !tesseract_usable() { return original; }
-    let tmp = std::env::temp_dir().join(format!("kensaku-hebrew-ocr-{}-{}.png", std::process::id(), THUMB_TMP_SEQ.fetch_add(1, Ordering::Relaxed)));
-    if image.save_with_format(&tmp, image::ImageFormat::Png).is_err() { return original; }
+    if models.is_empty() || !tesseract_usable() {
+        return original;
+    }
+    let tmp = std::env::temp_dir().join(format!(
+        "kensaku-hebrew-ocr-{}-{}.png",
+        std::process::id(),
+        THUMB_TMP_SEQ.fetch_add(1, Ordering::Relaxed)
+    ));
+    if image
+        .save_with_format(&tmp, image::ImageFormat::Png)
+        .is_err()
+    {
+        return original;
+    }
     let hebrew = tesseract_ocr_with_languages(&tmp, &models);
     let _ = std::fs::remove_file(&tmp);
     merge_ocr_outcomes(original, hebrew)
@@ -814,15 +839,28 @@ fn append_hebrew_pass(path: &Path, original: crate::ocr::OcrOutcome) -> crate::o
     merge_ocr_outcomes(original, hebrew)
 }
 
-fn merge_ocr_outcomes(original: crate::ocr::OcrOutcome, hebrew: crate::ocr::OcrOutcome) -> crate::ocr::OcrOutcome {
+fn merge_ocr_outcomes(
+    original: crate::ocr::OcrOutcome,
+    hebrew: crate::ocr::OcrOutcome,
+) -> crate::ocr::OcrOutcome {
     use crate::ocr::OcrOutcome;
     let primary = match original { OcrOutcome::Text(text) => Some(text), _ => None };
     let extra = match hebrew { OcrOutcome::Text(text) => Some(text), _ => None };
     match (primary, extra) {
         (Some(a), Some(b)) if !a.trim().is_empty() && !b.trim().is_empty() => {
-            let mut lines: Vec<String> = a.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect();
+            let mut lines: Vec<String> = a
+                .lines()
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .map(str::to_string)
+                .collect();
             for line in b.lines().map(str::trim).filter(|l| !l.is_empty()) {
-                if !lines.iter().any(|existing| existing.eq_ignore_ascii_case(line)) { lines.push(line.to_string()); }
+                if !lines
+                    .iter()
+                    .any(|existing| existing.eq_ignore_ascii_case(line))
+                {
+                    lines.push(line.to_string());
+                }
             }
             OcrOutcome::Text(lines.join("\n"))
         }
@@ -910,11 +948,19 @@ fn tesseract_ocr_with_languages(path: &Path, languages: &[String]) -> crate::ocr
     // Without `-l`, every image is read as English regardless of the language
     // data the user installed.
     let available = installed_tesseract_languages();
-    let explicit: Vec<String> = languages.iter()
+    let explicit: Vec<String> = languages
+        .iter()
         .filter(|lang| available.iter().any(|item| item.eq_ignore_ascii_case(lang)))
-        .cloned().collect();
-    let langs = if explicit.is_empty() { tesseract_lang_arg() } else { Some(explicit.join("+")) };
-    if let Some(langs) = langs { command.arg("-l").arg(langs); }
+        .cloned()
+        .collect();
+    let langs = if explicit.is_empty() {
+        tesseract_lang_arg()
+    } else {
+        Some(explicit.join("+"))
+    };
+    if let Some(langs) = langs {
+        command.arg("-l").arg(langs);
+    }
 
     // Prefer Kensaku's private language data when it has been downloaded, but
     // never override a working system installation.
