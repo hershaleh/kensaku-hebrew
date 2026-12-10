@@ -1,0 +1,18 @@
+{
+  "placeholder":"חיפוש קבצים, תוכן ומשמעות…","command":"פקודה","clearInput":"ניקוי (Esc)","placeholderEmpty":"הקלד כדי לחפש",
+  "placeholders":{"everything":"חיפוש בכל דבר","invoice":"חשבונית מהשבוע שעבר","pdf":"type:pdf in:~/Projects","chart":"צילומי מסך עם תרשים"},
+  "resultCount":"{{count}} תוצאות","resultCount_one":"תוצאה אחת","resultCount_other":"{{count}} תוצאות",
+  "modes":{"ranked":"מדורג","exhaustive":"ממצה"},
+  "sort":{"best":"התאמה מיטבית","newest":"החדש ביותר","oldest":"הישן ביותר","largest":"הגדול ביותר","name":"שם","label":"מיון תוצאות"},
+  "view":{"grid":"תצוגת אריחים","list":"תצוגת רשימה","layout":"פריסה","gridShort":"אריחים","listShort":"רשימה"},
+  "saveSearch":"שמירת החיפוש","saveName":"מתן שם לחיפוש","understoodAs":"הובן בתור","removeInterpretation":"הסרת “{{source}}”","removeFilter":"הסרת מסנן {{filter}}","removeFilters":"הסרת מסננים","tryPdf":"נסה type:pdf","onlyFolders":"תיקיות בלבד","noResultsNothing":"לא נמצא עדיין פריט בשם {{query}}.","settingsTitle":"הגדרות",
+  "toast":{"pathCopied":"הנתיב הועתק","copied":"הועתקו {{count}} קבצים","moved":"הועברו {{count}} קבצים","transferPartial":"הושלמו {{done}}, דולגו {{skipped}}, נכשלו {{failed}}"},
+  "filters":{"type":"סוג","ext":"סיומת","in":"בתיקייה","modified":"תאריך שינוי","size":"גודל","clear":"ניקוי מסננים","addFilter":"הוספת מסנן"},
+  "slashMenu":{"search":"חיפוש","filter":"סינון","help":"עזרה","settings":"הגדרות","reindex":"בניית אינדקס מחדש","recent":"חיפושים אחרונים"},
+  "slash":{"images":"צילומי מסך ותמונות","pdf":"מסמכי PDF","docs":"מסמכים והערות","code":"קובצי מקור והגדרות","media":"שמע ווידאו","recent":"שונו בשבוע האחרון","errors":"חיפוש טקסט של שגיאה","diagrams":"חיפוש תרשימים","dupes":"איתור קבצים ותמונות כפולים","reindex":"סריקה מחדש של תיקיות במעקב","doctor":"דוח תקינות האינדקס","settings":"פתיחת ההגדרות"},
+  "contextMenu":{"open":"פתיחה","reveal":"הצגה בתיקייה","copyPath":"העתקת נתיב","copyName":"העתקת שם","details":"פרטים","preview":"תצוגה מקדימה","quickLook":"הצצה מהירה","copyTo":"העתקת {{count}} קבצים אל…","moveTo":"העברת {{count}} קבצים אל…","clearSelection":"ביטול הבחירה"},
+  "empty":{"noResults":"לא נמצאו תוצאות","noResultsHint":"נסה חיפוש אחר או הרחב את המסננים.","noIndex":"עדיין אין אינדקס","noIndexHint":"בחר תיקיות בהגדרה הראשונית כדי להתחיל באינדוקס."},
+  "chips":{"remove":"הסרה","excluded":"מוחרג. לחץ כדי לבטל","includeHint":"לחץ כדי לכלול, Alt+לחיצה כדי להחריג"},
+  "categories":{"all":"הכול","file":"קבצים","folder":"תיקיות","image":"תמונות","doc":"מסמכים","code":"קוד","media":"מדיה","archive":"ארכיונים","recent":"אחרונים"},
+  "interpretation":{"sort":{"newest":"מיון: החדש ביותר","oldest":"מיון: הישן ביותר","largest":"מיון: הגדול ביותר"},"time":{"today":"שונה: היום","yesterday":"שונה: אתמול","last7Days":"שונה: ב־7 הימים האחרונים","last30Days":"שונה: ב־30 הימים האחרונים","lastYear":"שונה: בשנה האחרונה","lastWeekday":"שונה: ביום {{weekday}} האחרון","daysAgo":"שונה לפני {{count}} ימים"},"weekday":{"monday":"יום שני","tuesday":"יום שלישי","wednesday":"יום רביעי","thursday":"יום חמישי","friday":"יום שישי","saturday":"שבת","sunday":"יום ראשון"},"sizeUnder":"גודל: פחות מ־{{value}}","sizeOver":"גודל: יותר מ־{{value}}","visual":"חזותי: תמונות","type":{"images":"סוג: תמונות","pdf":"סוג: PDF","media":"סוג: מדיה","code":"סוג: קוד","documents":"סוג: מסמכים","folders":"סוג: תיקיות","archives":"סוג: ארכיונים","logs":"סוג: יומני מערכת"},"in":"בתוך: {{place}}","place":{"projects":"בתוך: Projects","downloads":"בתוך: הורדות","documents":"בתוך: מסמכים","desktop":"בתוך: שולחן העבודה","pictures":"בתוך: תמונות","videos":"בתוך: סרטונים","music":"בתוך: מוזיקה","work":"בתוך: עבודה"},"alias":"כינוי: {{term}}"}
+}
