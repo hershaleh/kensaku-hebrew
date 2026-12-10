@@ -881,6 +881,16 @@ pub async fn download_ocr_language() -> Result<OcrStatus, String> {
 
 /// Downloads the optional Boro Hebrew print model into the private tessdata folder.
 #[tauri::command]
+pub async fn install_tesseract_for_hebrew() -> Result<OcrStatus, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        image::install_tesseract_for_hebrew()?;
+        Ok::<OcrStatus, String>(image::ocr_status())
+    })
+    .await
+    .map_err(|e| format!("Tesseract install task failed: {}", e))?
+}
+
+#[tauri::command]
 pub async fn download_ocr_heb4() -> Result<OcrStatus, String> {
     tauri::async_runtime::spawn_blocking(|| {
         image::download_boro_heb4_tessdata()?;
@@ -1163,6 +1173,7 @@ pub async fn save_config(
     state: State<'_, AppState>,
     app: AppHandle,
 ) -> Result<(), String> {
+    crate::indexer::extract::set_ocr_hebrew_models(config.ocr_hebrew_models.clone());
     if let Some(daemon) = state.daemon.as_ref() {
         daemon.save_config(config.clone())?;
         *state.indexer.config.write() = config.clone();
@@ -1289,6 +1300,7 @@ pub async fn complete_setup(
     ocr_engine: Option<String>,
     app_mode: Option<String>,
     auto_install_updates: Option<bool>,
+    ocr_hebrew_models: Option<Vec<String>>,
     state: State<'_, AppState>,
     app: AppHandle,
 ) -> Result<(), String> {
@@ -1321,6 +1333,9 @@ pub async fn complete_setup(
     if let Some(auto_install) = auto_install_updates {
         config.auto_install_updates = auto_install;
     }
+    if let Some(models) = ocr_hebrew_models {
+        config.ocr_hebrew_models = models.into_iter().filter(|m| m == "heb4" || m == "heb_rashi7").collect();
+    }
     config.is_setup_complete = true;
     config.first_scan_done = false;
     config.save()?;
@@ -1328,6 +1343,7 @@ pub async fn complete_setup(
     crate::indexer::extract::set_ocr_enabled(config.ocr_enabled);
     crate::indexer::extract::image::set_ocr_max_image_bytes(config.ocr_max_image_bytes);
     crate::indexer::extract::set_ocr_languages(config.ocr_languages.clone());
+    crate::indexer::extract::set_ocr_hebrew_models(config.ocr_hebrew_models.clone());
     crate::indexer::extract::set_content_caps(
         config.content_max_file_size_mb,
         config.content_max_text_bytes,
