@@ -458,7 +458,8 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
 
         let verb: Vec<u16> = "runas".encode_utf16().chain(std::iter::once(0)).collect();
         let installer_wide: Vec<u16> = installer.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
-        let parameters = format!("/S /D=\"{}\"", install_dir.display());
+        // NSIS requires /D to be the final argument and forbids quotes around its path.
+        let parameters = format!("/S /D={}", install_dir.display());
         let parameters_wide: Vec<u16> = parameters.encode_utf16().chain(std::iter::once(0)).collect();
         let mut execute_info = SHELLEXECUTEINFOW {
             cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
@@ -479,11 +480,25 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         let exit_result = unsafe { GetExitCodeProcess(execute_info.hProcess, &mut exit_code) };
         let _ = unsafe { CloseHandle(execute_info.hProcess) };
         let _ = std::fs::remove_file(&installer);
-        if wait_result.0 != 0 || exit_result.is_err() || exit_code != 0 || !executable.is_file() {
-            return Err(
-                "Tesseract installation did not complete. Windows may have blocked the installer."
-                    .into(),
-            );
+        if wait_result.0 != 0 {
+            return Err(format!(
+                "Could not wait for the Tesseract installer to finish (Windows wait result: {}).",
+                wait_result.0
+            ));
+        }
+        if let Err(error) = exit_result {
+            return Err(format!("Could not read the Tesseract installer exit code: {error}"));
+        }
+        if exit_code != 0 {
+            return Err(format!(
+                "Tesseract installer exited with code {exit_code}. The installer started, but did not complete successfully."
+            ));
+        }
+        if !executable.is_file() {
+            return Err(format!(
+                "Tesseract installer reported success, but the expected file was not found: {}",
+                executable.display()
+            ));
         }
         // The private tessdata directory overrides the installer directory,
         // so keep the English model alongside the optional Hebrew models.
