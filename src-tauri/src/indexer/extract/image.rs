@@ -441,13 +441,45 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
                     .into(),
             );
         }
-        let status = Command::new(&installer)
-            .arg("/S")
-            .arg(format!("/D={}", install_dir.display()))
-            .status()
-            .map_err(|e| format!("Could not start Tesseract installer: {e}"))?;
+        // The UB-Mannheim installer requests elevation in its manifest.
+        // CreateProcess (std::process::Command) cannot launch such an executable
+        // from a non-elevated process and fails with Windows error 740. Use
+        // ShellExecuteEx with the "runas" verb so Windows shows the UAC prompt,
+        // then wait for the installer and inspect its exit code.
+        use std::os::windows::ffi::OsStrExt;
+        use windows::core::PCWSTR;
+        use windows::Win32::Foundation::CloseHandle;
+        use windows::Win32::System::Threading::{
+            GetExitCodeProcess, WaitForSingleObject, INFINITE,
+        };
+        use windows::Win32::UI::Shell::{
+            ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
+        };
+
+        let verb: Vec<u16> = "runas".encode_utf16().chain(std::iter::once(0)).collect();
+        let installer_wide: Vec<u16> = installer.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+        let parameters = format!("/S /D=\\"{}\\"", install_dir.display());
+        let parameters_wide: Vec<u16> = parameters.encode_utf16().chain(std::iter::once(0)).collect();
+        let mut execute_info = SHELLEXECUTEINFOW {
+            cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+            fMask: SEE_MASK_NOCLOSEPROCESS,
+            lpVerb: PCWSTR(verb.as_ptr()),
+            lpFile: PCWSTR(installer_wide.as_ptr()),
+            lpParameters: PCWSTR(parameters_wide.as_ptr()),
+            nShow: 0,
+            ..Default::default()
+        };
+        let launch_result = unsafe { ShellExecuteExW(&mut execute_info) };
+        if let Err(error) = launch_result {
+            let _ = std::fs::remove_file(&installer);
+            return Err(format!("Could not start elevated Tesseract installer: {error}"));
+        }
+        let wait_result = unsafe { WaitForSingleObject(execute_info.hProcess, INFINITE) };
+        let mut exit_code = 1u32;
+        let exit_result = unsafe { GetExitCodeProcess(execute_info.hProcess, &mut exit_code) };
+        let _ = unsafe { CloseHandle(execute_info.hProcess) };
         let _ = std::fs::remove_file(&installer);
-        if !status.success() || !executable.is_file() {
+        if wait_result.0 != 0 || exit_result.is_err() || exit_code != 0 || !executable.is_file() {
             return Err(
                 "Tesseract installation did not complete. Windows may have blocked the installer."
                     .into(),
