@@ -433,7 +433,7 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         drop(file);
         let bytes = std::fs::read(&installer)
             .map_err(|e| format!("Cannot verify Tesseract installer: {e}"))?;
-        let digest = format!("{:x}", Sha256::digest(&bytes));
+        let digest = hex::encode(Sha256::digest(&bytes));
         if digest != EXPECTED_SHA256 {
             let _ = std::fs::remove_file(&installer);
             return Err(
