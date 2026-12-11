@@ -1,0 +1,97 @@
+name: Windows test build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "src-tauri/**"
+      - "src/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/windows-test-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Build Windows portable test package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: windows-test-build
+          cache-on-failure: true
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Fetch ONNX Runtime
+        uses: ./.github/actions/fetch-ort
+        with:
+          platform: win-x64
+          dest: ${{ runner.temp }}/ort
+
+      - name: Stage ONNX Runtime
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "ort/onnxruntime-win-x64-1.31.0"
+          $dll = Join-Path $root "lib/onnxruntime.dll"
+          if (-not (Test-Path $dll)) { throw "ONNX Runtime DLL was not downloaded" }
+          Copy-Item $dll "src-tauri/onnxruntime.dll" -Force
+
+      - name: Build application
+        run: bunx tauri build --no-bundle --config src-tauri/tauri.onnxruntime.windows.conf.json
+
+      - name: Assemble portable test package
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $exe = "src-tauri/target/release/kensaku.exe"
+          $ort = "src-tauri/onnxruntime.dll"
+          if (-not (Test-Path $exe)) { throw "kensaku.exe was not built" }
+          if (-not (Test-Path $ort)) { throw "onnxruntime.dll is missing" }
+
+          New-Item -ItemType Directory -Force -Path "dist/portable" | Out-Null
+          Copy-Item $exe "dist/portable/kensaku.exe"
+          Copy-Item $ort "dist/portable/onnxruntime.dll"
+          Set-Content -Path "dist/portable/portable" -Value "" -NoNewline -Encoding ascii
+          @'
+          Kensaku Hebrew - Windows test build
+          ===================================
+
+          Extract this ZIP to a writable folder and run kensaku.exe.
+          Keep the portable marker and onnxruntime.dll next to the EXE.
+          The app stores its data in a data folder beside the EXE.
+
+          This is an unsigned test build, not a production installer.
+          Windows SmartScreen may show an unknown-publisher warning.
+          '@ | Set-Content -Path "dist/portable/README.txt"
+
+          $zip = "dist/kensaku-hebrew-windows-test-$version.zip"
+          Compress-Archive -Path "dist/portable/*" -DestinationPath $zip -Force
+          if ((Get-Item $zip).Length -lt 1MB) { throw "Test package is unexpectedly small" }
+
+      - name: Upload Windows test package
+        uses: actions/upload-artifact@v7
+        with:
+          name: kensaku-hebrew-windows-test
+          path: dist/kensaku-hebrew-windows-test-*.zip
+          if-no-files-found: error
+          retention-days: 14
