@@ -458,7 +458,7 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
 
         let verb: Vec<u16> = "runas".encode_utf16().chain(std::iter::once(0)).collect();
         let installer_wide: Vec<u16> = installer.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
-        let parameters = format!("/S /D=\\"{}\\"", install_dir.display());
+        let parameters = format!("/S /D=\"{}\"", install_dir.display());
         let parameters_wide: Vec<u16> = parameters.encode_utf16().chain(std::iter::once(0)).collect();
         let mut execute_info = SHELLEXECUTEINFOW {
             cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
