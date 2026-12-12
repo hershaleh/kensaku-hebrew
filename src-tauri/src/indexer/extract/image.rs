@@ -447,20 +447,27 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         // ShellExecuteEx with the "runas" verb so Windows shows the UAC prompt,
         // then wait for the installer and inspect its exit code.
         use std::os::windows::ffi::OsStrExt;
-        use windows::core::PCWSTR;
         use windows::Win32::Foundation::CloseHandle;
         use windows::Win32::System::Threading::{
-            GetExitCodeProcess, WaitForSingleObject, INFINITE,
+            GetExitCodeProcess, INFINITE, WaitForSingleObject,
         };
         use windows::Win32::UI::Shell::{
-            ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
+            SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
         };
+        use windows::core::PCWSTR;
 
         let verb: Vec<u16> = "runas".encode_utf16().chain(std::iter::once(0)).collect();
-        let installer_wide: Vec<u16> = installer.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+        let installer_wide: Vec<u16> = installer
+            .as_os_str()
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
         // NSIS requires /D to be the final argument and forbids quotes around its path.
         let parameters = format!("/S /D={}", install_dir.display());
-        let parameters_wide: Vec<u16> = parameters.encode_utf16().chain(std::iter::once(0)).collect();
+        let parameters_wide: Vec<u16> = parameters
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
         let mut execute_info = SHELLEXECUTEINFOW {
             cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
             fMask: SEE_MASK_NOCLOSEPROCESS,
@@ -473,7 +480,7 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         let launch_result = unsafe { ShellExecuteExW(&mut execute_info) };
         if let Err(error) = launch_result {
             let _ = std::fs::remove_file(&installer);
-            return Err(format!("Could not start elevated Tesseract installer: {error}"));
+            return Err(format!(\n                "Could not start elevated Tesseract installer: {error}"\n            ));
         }
         let wait_result = unsafe { WaitForSingleObject(execute_info.hProcess, INFINITE) };
         let mut exit_code = 1u32;
@@ -487,7 +494,7 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
             ));
         }
         if let Err(error) = exit_result {
-            return Err(format!("Could not read the Tesseract installer exit code: {error}"));
+            return Err(format!(\n                "Could not read the Tesseract installer exit code: {error}"\n            ));
         }
         if exit_code != 0 {
             return Err(format!(
