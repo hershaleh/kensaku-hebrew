@@ -411,12 +411,6 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         const EXPECTED_SHA256: &str =
             "c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9";
         let root = crate::config::KensakuConfig::config_dir();
-        let install_dir = root.join("tesseract");
-        let executable = install_dir.join("tesseract.exe");
-        if executable.is_file() {
-            download_eng_tessdata()?;
-            return Ok(executable);
-        }
         std::fs::create_dir_all(&root)
             .map_err(|e| format!("Cannot create OCR data folder: {e}"))?;
         let installer = root.join("tesseract-installer.exe");
@@ -462,8 +456,12 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
             .encode_wide()
             .chain(std::iter::once(0))
             .collect();
-        // NSIS requires /D to be the final argument and forbids quotes around its path.
-        let parameters = format!("/S /D={}", install_dir.display());
+        // Let the signed installer choose its standard Windows destination.
+        // Kensaku's portable data folder may contain spaces, parentheses, or
+        // non-ASCII characters; passing it through NSIS's special /D argument
+        // is fragile and can make the installer exit successfully without
+        // placing tesseract.exe where Kensaku expects it.
+        let parameters = "/S";
         let parameters_wide: Vec<u16> = parameters
             .encode_utf16()
             .chain(std::iter::once(0))
@@ -505,14 +503,17 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
                 "Tesseract installer exited with code {exit_code}. The installer started, but did not complete successfully."
             ));
         }
-        if !executable.is_file() {
-            return Err(format!(
-                "Tesseract installer reported success, but the expected file was not found: {}",
-                executable.display()
-            ));
-        }
-        // The private tessdata directory overrides the installer directory,
-        // so keep the English model alongside the optional Hebrew models.
+        // The installer uses its normal Windows destination (normally
+        // Program Files\\Tesseract-OCR). Resolve the actual installed binary
+        // instead of assuming it lives inside Kensaku's portable data folder.
+        let executable = fallback_tesseract_paths()
+            .into_iter()
+            .find(|candidate| candidate.is_file())
+            .ok_or_else(|| {
+                "Tesseract installer exited successfully, but no tesseract.exe was found in the standard Windows install locations (Program Files, Program Files (x86), or Local AppData).".to_string()
+            })?;
+        // Keep language data private to Kensaku, so the optional Hebrew models
+        // and English model remain together regardless of the binary location.
         download_eng_tessdata()?;
         reset_tesseract_probe();
         Ok(executable)
