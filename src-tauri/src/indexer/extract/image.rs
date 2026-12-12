@@ -480,7 +480,9 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
         let launch_result = unsafe { ShellExecuteExW(&mut execute_info) };
         if let Err(error) = launch_result {
             let _ = std::fs::remove_file(&installer);
-            return Err(format!(\n                "Could not start elevated Tesseract installer: {error}"\n            ));
+            return Err(format!(
+                "Could not start elevated Tesseract installer: {error}"
+            ));
         }
         let wait_result = unsafe { WaitForSingleObject(execute_info.hProcess, INFINITE) };
         let mut exit_code = 1u32;
@@ -494,7 +496,9 @@ pub fn install_tesseract_for_hebrew() -> Result<PathBuf, String> {
             ));
         }
         if let Err(error) = exit_result {
-            return Err(format!(\n                "Could not read the Tesseract installer exit code: {error}"\n            ));
+            return Err(format!(
+                "Could not read the Tesseract installer exit code: {error}"
+            ));
         }
         if exit_code != 0 {
             return Err(format!(
